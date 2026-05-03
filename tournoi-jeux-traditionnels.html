@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tournoi — Jeux Traditionnels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black:        #111111;
+  --white:        #FFFFFF;
+  --bg:           #F5F5F2;
+  --card:         #FFFFFF;
+  --accent:       #E8321A;
+  --accent-dark:  #C0200A;
+  --accent-pale:  #FFF0EE;
+  --blue:         #0A52E8;
+  --blue-pale:    #EEF3FF;
+  --green:        #16A34A;
+  --green-pale:   #ECFDF5;
+  --border:       #E5E5E0;
+  --border-md:    #C8C8C2;
+  --text:         #111111;
+  --muted:        #666660;
+  --light:        #AAAAAA;
+  --shadow-xs:    0 1px 4px rgba(0,0,0,0.06);
+  --shadow-sm:    0 2px 10px rgba(0,0,0,0.08);
+  --shadow-lg:    0 8px 40px rgba(0,0,0,0.15);
+  --radius:       12px;
+  --radius-sm:    8px;
+  --radius-xs:    5px;
+  --font-h:       'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --font-b:       'DM Sans', system-ui, sans-serif;
+  --nav-h:        62px;
+  --hdr-h:        56px;
+}
+
+html { height: 100%; }
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-b);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: var(--nav-h);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.app-header {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--black);
+  height: var(--hdr-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.35);
+}
+.hdr-logo {
+  font-family: var(--font-h); font-weight: 900; font-size: 1.25rem;
+  color: var(--white); letter-spacing: 0.05em; text-transform: uppercase; flex-shrink: 0;
+}
+.hdr-logo span { color: var(--accent); }
+.hdr-sub {
+  font-family: var(--font-h); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); text-align: right;
+  max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: var(--black);
+  display: flex; z-index: 200;
+  max-width: 640px; margin: 0 auto;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+@media (min-width: 640px) {
+  .bottom-nav { left: 50%; transform: translateX(-50%); width: 640px; }
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,0.3);
+  font-family: var(--font-h); font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  transition: color 0.15s; padding: 8px 4px 10px;
+}
+.nav-icon { font-size: 1.4rem; line-height: 1; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn:hover  { color: rgba(255,255,255,0.65); }
+
+/* ============================================================
+   MAIN / VIEWS
+   ============================================================ */
+main { max-width: 640px; margin: 0 auto; padding: 16px 13px 28px; }
+
+.view { display: none; }
+.view.active { display: block; animation: fadeUp 0.2s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.section-label {
+  font-family: var(--font-h); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 4px;
+}
+.section-title {
+  font-family: var(--font-h); font-size: 2rem; font-weight: 900;
+  text-transform: uppercase; line-height: 1; color: var(--black); margin-bottom: 16px;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  margin-bottom: 12px; box-shadow: var(--shadow-xs);
+}
+.card-label {
+  font-family: var(--font-h); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+}
+.card-title {
+  font-family: var(--font-h); font-size: 1.25rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.02em; color: var(--black);
+  margin-bottom: 13px; display: flex; align-items: center; gap: 10px;
+}
+.card-title .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 7px;
+  background: var(--black); color: var(--white);
+  border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0;
+}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+input[type="text"], input[type="number"], select {
+  width: 100%; padding: 10px 13px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-b); font-size: 0.95rem;
+  background: var(--bg); color: var(--text);
+  transition: border-color 0.15s; -webkit-appearance: none; appearance: none;
+}
+input:focus, select:focus { outline: none; border-color: var(--black); background: var(--white); }
+input[type="number"] { width: 64px; text-align: center; padding: 10px 6px; flex-shrink: 0; }
+.sel-wrap { position: relative; }
+.sel-wrap::after {
+  content: '▾'; position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%); color: var(--muted); pointer-events: none;
+}
+.sel-wrap select { padding-right: 30px; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px; border: none; border-radius: 100px;
+  font-family: var(--font-h); font-weight: 800; font-size: 0.95rem;
+  letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  white-space: nowrap; line-height: 1;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-black  { background: var(--black); color: var(--white); }
+.btn-black:hover:not(:disabled) { background: #333; }
+.btn-accent { background: var(--accent); color: var(--white); }
+.btn-accent:hover:not(:disabled) { background: var(--accent-dark); }
+.btn-green  { background: var(--green); color: var(--white); }
+.btn-green:hover:not(:disabled) { opacity: 0.88; }
+.btn-ghost  { background: transparent; color: var(--muted); border: 1.5px solid var(--border-md); border-radius: var(--radius-sm); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg); }
+.btn-outline { background: transparent; color: var(--black); border: 2px solid var(--black); }
+.btn-outline:hover:not(:disabled) { background: var(--black); color: var(--white); }
+.btn-block  { width: 100%; padding: 14px 20px; font-size: 1.05rem; border-radius: var(--radius); }
+.btn-sm     { padding: 7px 14px; font-size: 0.82rem; }
+
+/* ============================================================
+   LIST ITEMS
+   ============================================================ */
+.list-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.list-item:last-child { border-bottom: none; }
+.li-name { flex: 1; font-weight: 500; font-size: 0.95rem; }
+.pts-tag {
+  background: var(--black); color: var(--white); border-radius: 20px; padding: 2px 10px;
+  font-family: var(--font-h); font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 0.04em; text-transform: uppercase; flex-shrink: 0;
+}
+.rm-btn {
+  width: 28px; height: 28px; border: none; background: none; color: var(--light);
+  cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; transition: background 0.12s, color 0.12s; flex-shrink: 0;
+}
+.rm-btn:hover { background: var(--accent-pale); color: var(--accent); }
+.empty-state { text-align: center; padding: 14px; color: var(--light); font-size: 0.88rem; font-style: italic; }
+
+/* ============================================================
+   MODE TOGGLE (Automatique / Manuel)
+   ============================================================ */
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.mode-opt {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s;
+  font-family: var(--font-b);
+}
+.mode-opt:hover { border-color: var(--border-md); }
+.mode-opt.active {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+.mode-opt .m-icon { font-size: 1.5rem; margin-bottom: 5px; line-height: 1; }
+.mode-opt .m-title {
+  font-family: var(--font-h);
+  font-size: 1rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  line-height: 1; margin-bottom: 5px;
+}
+.mode-opt .m-desc { font-size: 0.74rem; opacity: 0.6; line-height: 1.3; }
+.mode-opt.active .m-desc { opacity: 0.55; }
+
+/* ============================================================
+   PLANNING INFO (auto mode preview in config)
+   ============================================================ */
+.planning-box {
+  background: var(--black); color: var(--white);
+  border-radius: var(--radius); padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.planning-box .pb-label {
+  font-family: var(--font-h); font-size: 0.66rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.45; margin-bottom: 3px;
+}
+.planning-box .pb-main {
+  font-family: var(--font-h); font-size: 1.6rem; font-weight: 900; line-height: 1;
+}
+.planning-box .pb-sub { font-size: 0.8rem; opacity: 0.5; margin-top: 4px; }
+
+/* ============================================================
+   START STICKY
+   ============================================================ */
+.start-sticky {
+  position: sticky;
+  bottom: calc(var(--nav-h) + 10px);
+  padding: 6px 0 0;
+}
+.start-sticky .btn-block { box-shadow: var(--shadow-lg); }
+
+/* ============================================================
+   ROUND HEADER
+   ============================================================ */
+.round-header {
+  background: var(--black); border-radius: var(--radius);
+  padding: 16px 18px 14px; margin-bottom: 14px; color: var(--white);
+}
+.round-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+.round-num { font-family: var(--font-h); font-size: 2.2rem; font-weight: 900; text-transform: uppercase; line-height: 1; flex-shrink: 0; }
+.round-of  { font-size: 1.3rem; opacity: 0.4; font-weight: 700; }
+.round-right { text-align: right; }
+.round-stat  { font-size: 0.8rem; opacity: 0.55; font-weight: 500; line-height: 1.4; }
+.round-name  { font-family: var(--font-h); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.65; text-transform: uppercase; }
+.mode-badge  {
+  display: inline-block; margin-top: 4px;
+  font-family: var(--font-h); font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(255,255,255,0.12); border-radius: 20px; padding: 2px 8px;
+}
+.progress-wrap { height: 5px; background: rgba(255,255,255,0.12); border-radius: 5px; overflow: hidden; }
+.progress-bar  { height: 100%; background: var(--accent); border-radius: 5px; transition: width 0.35s ease; }
+.progress-bar.full { background: var(--green); }
+
+/* ============================================================
+   BYE CARD
+   ============================================================ */
+.bye-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg); border: 1.5px dashed var(--border-md);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 10px;
+  font-size: 0.9rem; color: var(--muted);
+}
+.bye-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+/* ============================================================
+   MATCHUP CARDS (résultats)
+   ============================================================ */
+.matchup-card {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 10px;
+  overflow: hidden; box-shadow: var(--shadow-xs); transition: border-color 0.2s;
+}
+.matchup-card.is-done { border-color: var(--green); opacity: 0.82; }
+
+.m-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px 8px; border-bottom: 1px solid var(--border); background: var(--bg);
+}
+.m-game {
+  flex: 1; font-family: var(--font-h); font-size: 1.05rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.03em; color: var(--black); line-height: 1;
+}
+.done-tick { font-family: var(--font-h); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--green); }
+
+.m-body { padding: 12px 14px 14px; }
+
+/* Result buttons */
+.result-grid { display: grid; grid-template-columns: 1fr 46px 1fr; gap: 6px; }
+
+.res-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 14px 8px; border: 2px solid; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.15s;
+  font-family: var(--font-h); font-size: 0.82rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2;
+  word-break: break-word; text-align: center; background: none;
+}
+.res-btn:active { transform: scale(0.96); }
+.res-t1 { border-color: var(--blue); color: var(--blue); background: var(--blue-pale); }
+.res-t1:hover { background: var(--blue); color: var(--white); }
+.res-t2 { border-color: var(--accent); color: var(--accent); background: var(--accent-pale); }
+.res-t2:hover { background: var(--accent); color: var(--white); }
+.res-draw {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 14px 4px; border: 2px solid var(--border-md); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--muted);
+  font-family: var(--font-h); font-size: 1.1rem; font-weight: 900;
+  cursor: pointer; transition: all 0.15s;
+}
+.res-draw:hover { background: var(--border-md); color: var(--white); }
+.res-draw small { font-size: 0.65rem; letter-spacing: 0.08em; }
+.res-icon { font-size: 1rem; }
+
+/* Done matchup */
+.done-body { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.done-text { flex: 1; font-size: 0.9rem; color: var(--muted); }
+.done-text strong { color: var(--text); font-weight: 600; }
+.undo-mini {
+  background: none; border: 1px solid var(--border-md); border-radius: var(--radius-xs);
+  padding: 4px 9px; font-size: 0.75rem; color: var(--muted);
+  cursor: pointer; flex-shrink: 0; transition: background 0.12s;
+}
+.undo-mini:hover { background: var(--bg); }
+
+/* ============================================================
+   MANUAL SLOT EDITOR
+   ============================================================ */
+.slots-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.slots-title {
+  font-family: var(--font-h); font-size: 1.25rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.02em; color: var(--black);
+}
+
+.slot-card {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 14px 14px 14px;
+  margin-bottom: 10px; box-shadow: var(--shadow-xs);
+}
+.slot-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.slot-num {
+  font-family: var(--font-h); font-size: 0.82rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+}
+
+.slot-game { margin-bottom: 8px; }
+
+.vs-row { display: grid; grid-template-columns: 1fr 36px 1fr; gap: 6px; align-items: center; }
+.vs-chip {
+  background: var(--black); color: var(--white); border-radius: var(--radius-xs);
+  font-family: var(--font-h); font-size: 0.85rem; font-weight: 900;
+  text-align: center; padding: 8px 4px; line-height: 1; flex-shrink: 0;
+}
+
+.add-slot-btn {
+  width: 100%; padding: 12px;
+  background: var(--bg); border: 2px dashed var(--border-md);
+  border-radius: var(--radius); color: var(--muted);
+  font-family: var(--font-h); font-size: 0.9rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.15s; margin-bottom: 10px;
+}
+.add-slot-btn:hover { border-color: var(--black); color: var(--black); background: var(--white); }
+
+.lock-zone { margin-top: 6px; }
+.lock-hint { font-size: 0.82rem; color: var(--light); text-align: center; padding: 6px 0; font-style: italic; }
+
+/* ============================================================
+   FINISH ROUND
+   ============================================================ */
+.finish-zone { margin-top: 6px; padding: 14px 0 4px; border-top: 1px dashed var(--border); }
+.finish-row  { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.finish-hint { text-align: center; font-size: 0.85rem; color: var(--light); font-style: italic; padding: 6px 0; }
+
+/* ============================================================
+   FINISHED STATE
+   ============================================================ */
+.finished-banner {
+  background: var(--black); border-radius: var(--radius);
+  padding: 28px 20px; text-align: center; color: var(--white); margin-bottom: 14px;
+}
+.finished-banner .trophy { font-size: 3rem; margin-bottom: 10px; }
+.finished-banner h2 {
+  font-family: var(--font-h); font-size: 2.2rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.03em; line-height: 1; margin-bottom: 8px;
+}
+.finished-banner p { font-size: 0.88rem; opacity: 0.6; margin-bottom: 18px; }
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+.lb-status-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.lb-status-pill {
+  font-family: var(--font-h); font-size: 0.72rem; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--black); color: var(--white); border-radius: 20px; padding: 3px 12px;
+}
+.lb-status-pill.done-pill { background: var(--green); }
+
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th {
+  text-align: left; font-family: var(--font-h); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--light);
+  padding: 6px 6px 10px; border-bottom: 2px solid var(--border);
+}
+.lb-table th.c { text-align: center; }
+.lb-table th.r { text-align: right; }
+.lb-table td { padding: 12px 6px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+.lb-table tr:last-child td { border-bottom: none; }
+.lb-rank { font-family: var(--font-h); font-size: 1.1rem; font-weight: 900; color: var(--light); width: 34px; line-height: 1; }
+.lb-name { font-weight: 600; }
+.lb-stat { text-align: center; color: var(--muted); font-size: 0.85rem; }
+.lb-pts  { text-align: right; font-family: var(--font-h); font-size: 1.5rem; font-weight: 900; color: var(--black); }
+.rank-1 { background: linear-gradient(90deg, #FFFBEE 0%, transparent 80%); }
+.rank-2 { background: linear-gradient(90deg, #F8F8F8 0%, transparent 60%); }
+.rank-3 { background: linear-gradient(90deg, #FFF5F0 0%, transparent 60%); }
+.rank-1 .lb-rank { color: #C8960A; font-size: 1.3rem; }
+.rank-2 .lb-rank { color: #888; }
+.rank-3 .lb-rank { color: #B06030; }
+.rank-1 .lb-pts  { color: #9A7000; }
+
+/* ============================================================
+   BIG EMPTY / MISC
+   ============================================================ */
+.big-empty { text-align: center; padding: 50px 20px; }
+.big-empty .icon { font-size: 3rem; margin-bottom: 14px; }
+.big-empty p { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+.reset-zone { text-align: center; padding-top: 14px; margin-top: 4px; border-top: 1px dashed var(--border); }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#toast {
+  position: fixed; top: calc(var(--hdr-h) + 10px); left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--black); color: var(--white);
+  padding: 10px 24px; border-radius: 100px;
+  font-family: var(--font-h); font-size: 0.88rem; font-weight: 800;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+  z-index: 9999; white-space: nowrap; box-shadow: var(--shadow-lg);
+  max-width: calc(100vw - 32px); text-overflow: ellipsis; overflow: hidden;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.ok   { background: var(--green); }
+#toast.err  { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="hdr-logo">JEUX <span>TRAD</span></div>
+  <div class="hdr-sub" id="hdr-sub">Configuration</div>
+</header>
+
+<main>
+
+  <!-- ============================================================
+       VUE : CONFIGURATION
+       ============================================================ -->
+  <section id="view-config" class="view active">
+    <div class="section-label">Paramètres</div>
+    <div class="section-title">Configuration</div>
+
+    <!-- Nom du tournoi -->
+    <div class="card">
+      <div class="card-label">Nom du tournoi</div>
+      <div class="card-title">Identification</div>
+      <input type="text" id="inp-tname" placeholder="Ex : Fête du village 2024" maxlength="50">
+    </div>
+
+    <!-- Mode de tournoi -->
+    <div class="card">
+      <div class="card-label">Mode de gestion</div>
+      <div class="card-title">Mode du tournoi</div>
+      <div class="mode-toggle">
+        <button class="mode-opt active" id="mode-auto" onclick="setMode('auto')">
+          <div class="m-icon">🤖</div>
+          <div class="m-title">Automatique</div>
+          <div class="m-desc">Planning round-robin généré automatiquement</div>
+        </button>
+        <button class="mode-opt" id="mode-manual" onclick="setMode('manual')">
+          <div class="m-icon">✏️</div>
+          <div class="m-title">Manuel</div>
+          <div class="m-desc">Tu choisis les équipes et les jeux à chaque tour</div>
+        </button>
+      </div>
+      <div id="planning-info"></div>
+    </div>
+
+    <!-- Équipes -->
+    <div class="card">
+      <div class="card-label">Participants</div>
+      <div class="card-title">Équipes <span class="badge" id="bdg-teams">0</span></div>
+      <div class="input-row">
+        <input type="text" id="inp-team" placeholder="Nom de l'équipe…" maxlength="30"
+               onkeydown="if(event.key==='Enter') addTeam()" style="flex:1">
+        <button class="btn btn-black btn-sm" onclick="addTeam()">＋ Ajouter</button>
+      </div>
+      <div id="team-list"><div class="empty-state">Aucune équipe ajoutée</div></div>
+    </div>
+
+    <!-- Jeux -->
+    <div class="card">
+      <div class="card-label">Stations de jeu</div>
+      <div class="card-title">Jeux <span class="badge" id="bdg-games">0</span></div>
+      <div class="input-row">
+        <input type="text" id="inp-gname" placeholder="Nom du jeu…" maxlength="40"
+               onkeydown="if(event.key==='Enter') addGame()" style="flex:1">
+        <input type="number" id="inp-gpts" value="1" min="1" max="10" title="Points par victoire">
+        <button class="btn btn-black btn-sm" onclick="addGame()">＋</button>
+      </div>
+      <div style="font-size:0.75rem;color:var(--light);margin-bottom:10px">Le chiffre = points par victoire</div>
+      <div id="game-list"><div class="empty-state">Aucun jeu ajouté</div></div>
+      <div style="margin-top:12px">
+        <button class="btn btn-ghost btn-sm" onclick="loadDefaults()" style="width:100%">
+          ↺ Charger les 6 jeux traditionnels par défaut
+        </button>
+      </div>
+    </div>
+
+    <div class="start-sticky">
+      <button class="btn btn-accent btn-block" id="btn-start" onclick="startTournament()">
+        Lancer le tournoi →
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VUE : SAISIE
+       ============================================================ -->
+  <section id="view-saisie" class="view">
+    <div id="saisie-gate" class="big-empty" style="display:none">
+      <div class="icon">⚙️</div>
+      <p>Configure les équipes et les jeux, puis lance le tournoi.</p>
+      <button class="btn btn-black" onclick="switchView('config')">Aller à la configuration</button>
+    </div>
+    <div id="saisie-content" style="display:none"></div>
+  </section>
+
+  <!-- ============================================================
+       VUE : CLASSEMENT
+       ============================================================ -->
+  <section id="view-classement" class="view">
+    <div id="class-gate" class="big-empty" style="display:none">
+      <div class="icon">🏆</div>
+      <p>Lance le tournoi pour voir le classement apparaître en temps réel.</p>
+      <button class="btn btn-black" onclick="switchView('config')">Configurer le tournoi</button>
+    </div>
+    <div id="class-content" style="display:none">
+      <div class="section-label">Résultats</div>
+      <div class="section-title">Classement</div>
+      <div class="lb-status-bar">
+        <div class="lb-status-pill" id="lb-pill">—</div>
+        <div class="sel-wrap">
+          <select id="sel-filter" onchange="renderLeaderboard()"
+                  style="padding:6px 28px 6px 10px;font-size:0.82rem;background:var(--white)">
+            <option value="">Tous les jeux</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 16px">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Équipe</th>
+              <th class="c" title="Matchs joués">J</th>
+              <th class="c" title="Victoires">V</th>
+              <th class="c" title="Défaites">D</th>
+              <th class="r">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+      <div class="reset-zone">
+        <button class="btn btn-ghost btn-sm" onclick="confirmReset()">🗑 Réinitialiser le tournoi</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="config" onclick="switchView('config')">
+    <span class="nav-icon">⚙️</span>Config
+  </button>
+  <button class="nav-btn" data-view="saisie" onclick="switchView('saisie')">
+    <span class="nav-icon">🎯</span>Saisie
+  </button>
+  <button class="nav-btn" data-view="classement" onclick="switchView('classement')">
+    <span class="nav-icon">🏆</span>Classement
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+let S = {
+  name:            '',
+  mode:            'auto',   // 'auto' | 'manual'
+  teams:           [],
+  games:           [],
+  matches:         [],       // résultats archivés de tous les tours terminés
+  currentRound:    0,
+  roundMatchups:   [],       // matchs du tour en cours: {id, gameId, t1Id, t2Id, result}
+  byeThisRound:    null,     // (auto) équipe au repos ce tour
+  manualSlots:     [],       // (manuel) créneaux en cours de configuration: {id, gameId, t1Id, t2Id}
+  roundConfigured: false,    // (manuel) true quand le tour a été verrouillé
+  started:         false,
+  finished:        false
+};
+
+const KEY = 'tournoi_v4';
+
+const DEFAULT_GAMES = [
+  { name: 'Jeu de grenouille',  pts: 1 },
+  { name: 'Planche à rebond',   pts: 1 },
+  { name: 'Billard hollandais', pts: 1 },
+  { name: 'Billard japonais',   pts: 1 },
+  { name: 'Palets vendéen',     pts: 1 },
+  { name: 'Palets breton',      pts: 1 },
+];
+
+/* ============================================================
+   PERSISTANCE
+   ============================================================ */
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function load() { try { const r = localStorage.getItem(KEY); if (r) S = JSON.parse(r); } catch(e) {} }
+
+/* ============================================================
+   UTILITAIRES
+   ============================================================ */
+function uid() { return '_' + Math.random().toString(36).slice(2, 10); }
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+let toastTimer;
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = type || '';
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+}
+
+/* ============================================================
+   MODE
+   ============================================================ */
+function setMode(mode) {
+  if (S.started) {
+    if (!confirm('Changer de mode va réinitialiser le tournoi en cours. Continuer ?')) return;
+    resetTournamentData();
+  }
+  S.mode = mode;
+  save(); renderAll();
+}
+
+/* ============================================================
+   ÉQUIPES
+   ============================================================ */
+function addTeam() {
+  const inp = document.getElementById('inp-team');
+  const name = inp.value.trim();
+  if (!name) { inp.focus(); return; }
+  if (S.teams.find(t => t.name.toLowerCase() === name.toLowerCase())) {
+    toast('Cette équipe existe déjà', 'err'); return;
+  }
+  if (S.teams.length >= 20) { toast('Maximum 20 équipes', 'err'); return; }
+  if (S.started) {
+    if (!confirm('Ajouter une équipe va réinitialiser le tournoi. Continuer ?')) return;
+    resetTournamentData();
+  }
+  S.teams.push({ id: uid(), name });
+  inp.value = ''; save(); renderAll(); inp.focus();
+}
+
+function removeTeam(id) {
+  if (S.started) {
+    if (!confirm('Supprimer une équipe va réinitialiser le tournoi. Continuer ?')) return;
+    resetTournamentData();
+  }
+  S.teams   = S.teams.filter(t => t.id !== id);
+  S.matches = S.matches.filter(m => m.t1Id !== id && m.t2Id !== id);
+  save(); renderAll();
+}
+
+/* ============================================================
+   JEUX
+   ============================================================ */
+function addGame() {
+  const nI = document.getElementById('inp-gname');
+  const pI = document.getElementById('inp-gpts');
+  const name = nI.value.trim();
+  const pts  = Math.max(1, Math.min(10, parseInt(pI.value) || 1));
+  if (!name) { nI.focus(); return; }
+  if (S.games.find(g => g.name.toLowerCase() === name.toLowerCase())) {
+    toast('Ce jeu existe déjà', 'err'); return;
+  }
+  S.games.push({ id: uid(), name, pts });
+  nI.value = ''; pI.value = 1; save(); renderAll(); nI.focus();
+}
+
+function removeGame(id) {
+  S.games = S.games.filter(g => g.id !== id);
+  if (S.games.length > 0) {
+    S.roundMatchups.forEach((m, i) => {
+      if (m.gameId === id) m.gameId = S.games[i % S.games.length].id;
+    });
+    S.manualSlots.forEach((s, i) => {
+      if (s.gameId === id) s.gameId = '';
+    });
+  }
+  save(); renderAll();
+}
+
+function loadDefaults() {
+  let n = 0;
+  DEFAULT_GAMES.forEach(d => {
+    if (!S.games.find(g => g.name === d.name)) {
+      S.games.push({ id: uid(), name: d.name, pts: d.pts }); n++;
+    }
+  });
+  save(); renderAll();
+  toast(n > 0 ? `${n} jeu(x) ajouté(s)` : 'Jeux par défaut déjà présents');
+}
+
+/* ============================================================
+   ALGORITHME ROUND-ROBIN (mode auto) — Méthode de Berger
+   ============================================================ */
+function getTotalRounds() {
+  const n = S.teams.length;
+  return n < 2 ? 0 : (n % 2 === 0 ? n - 1 : n);
+}
+
+function computePairings(roundIndex) {
+  let arr = [...S.teams];
+  if (arr.length % 2 !== 0) arr.push({ id: '__bye__', name: 'Repos' });
+  const n = arr.length;
+  const fixed = arr[0];
+  const rest  = arr.slice(1);
+  const shift = roundIndex % Math.max(n - 1, 1);
+  const rotated = [...rest.slice(shift), ...rest.slice(0, shift)];
+  const circle  = [fixed, ...rotated];
+  const pairs = [];
+  let byeTeamId = null;
+  for (let i = 0; i < n / 2; i++) {
+    const t1 = circle[i], t2 = circle[n - 1 - i];
+    if (t1.id === '__bye__') byeTeamId = t2.id;
+    else if (t2.id === '__bye__') byeTeamId = t1.id;
+    else pairs.push({ t1Id: t1.id, t2Id: t2.id });
+  }
+  return { pairs, byeTeamId };
+}
+
+function buildAutoRound(roundNum) {
+  const { pairs, byeTeamId } = computePairings(roundNum - 1);
+  const matchups = pairs.map((p, i) => ({
+    id: uid(),
+    gameId: S.games.length > 0 ? S.games[(i + roundNum - 1) % S.games.length].id : '',
+    t1Id: p.t1Id, t2Id: p.t2Id, result: null
+  }));
+  return { matchups, byeTeamId };
+}
+
+/* ============================================================
+   LANCEMENT DU TOURNOI
+   ============================================================ */
+function startTournament() {
+  if (S.teams.length < 2) { toast('Minimum 2 équipes requises', 'err'); return; }
+  if (S.games.length < 1) { toast('Minimum 1 jeu requis', 'err'); return; }
+  S.name     = document.getElementById('inp-tname').value.trim() || 'Tournoi';
+  S.started  = true;
+  S.finished = false;
+  S.matches  = [];
+  S.currentRound = 1;
+
+  if (S.mode === 'auto') {
+    const { matchups, byeTeamId } = buildAutoRound(1);
+    S.roundMatchups  = matchups;
+    S.byeThisRound   = byeTeamId;
+    S.manualSlots    = [];
+    S.roundConfigured = true;
+  } else {
+    S.roundMatchups   = [];
+    S.byeThisRound    = null;
+    S.manualSlots     = [];
+    S.roundConfigured = false;
+  }
+
+  save(); renderAll(); switchView('saisie');
+  toast(S.mode === 'auto' ? 'Tour 1 lancé !' : 'Configurez le tour 1', 'ok');
+}
+
+function resetTournamentData() {
+  S.started = false; S.finished = false;
+  S.matches = []; S.currentRound = 0;
+  S.roundMatchups = []; S.byeThisRound = null;
+  S.manualSlots = []; S.roundConfigured = false;
+}
+
+/* ============================================================
+   SAISIE DES RÉSULTATS (commun aux deux modes)
+   ============================================================ */
+function recordResult(matchupId, result) {
+  const m = S.roundMatchups.find(m => m.id === matchupId);
+  if (!m) return;
+  m.result = result;
+  save();
+  const t1 = S.teams.find(t => t.id === m.t1Id);
+  const t2 = S.teams.find(t => t.id === m.t2Id);
+  let msg = 'Match nul enregistré';
+  if (result === 't1' && t1) msg = `${t1.name} gagne !`;
+  if (result === 't2' && t2) msg = `${t2.name} gagne !`;
+  toast(msg, 'ok');
+  renderSaisie(); renderLeaderboard();
+}
+
+function undoResult(matchupId) {
+  const m = S.roundMatchups.find(m => m.id === matchupId);
+  if (m) { m.result = null; save(); renderSaisie(); renderLeaderboard(); }
+}
+
+/* ============================================================
+   GESTION DES CRÉNEAUX MANUELS
+   ============================================================ */
+function addSlot() {
+  const max = Math.floor(S.teams.length / 2);
+  if (S.manualSlots.length >= max) {
+    toast(`Maximum ${max} rencontres simultanées (${S.teams.length} équipes)`, 'err'); return;
+  }
+  S.manualSlots.push({ id: uid(), gameId: '', t1Id: '', t2Id: '' });
+  save(); renderSaisie();
+}
+
+function removeSlot(id) {
+  S.manualSlots = S.manualSlots.filter(s => s.id !== id);
+  save(); renderSaisie();
+}
+
+function updateSlot(id, field, val) {
+  const s = S.manualSlots.find(s => s.id === id);
+  if (!s) return;
+  s[field] = val;
+  if (field === 't1Id' && s.t2Id === val) s.t2Id = '';
+  save(); renderSaisie();
+}
+
+function lockManualRound() {
+  if (S.manualSlots.length === 0) {
+    toast('Ajoute au moins une rencontre', 'err'); return;
+  }
+  // Validation
+  const usedTeams = new Set();
+  for (let i = 0; i < S.manualSlots.length; i++) {
+    const s = S.manualSlots[i];
+    const n = i + 1;
+    if (!s.gameId) { toast(`Rencontre ${n} : aucun jeu sélectionné`, 'err'); return; }
+    if (!s.t1Id)   { toast(`Rencontre ${n} : sélectionne l'équipe 1`, 'err'); return; }
+    if (!s.t2Id)   { toast(`Rencontre ${n} : sélectionne l'équipe 2`, 'err'); return; }
+    if (s.t1Id === s.t2Id) { toast(`Rencontre ${n} : deux fois la même équipe`, 'err'); return; }
+    if (usedTeams.has(s.t1Id) || usedTeams.has(s.t2Id)) {
+      const dup = usedTeams.has(s.t1Id)
+        ? S.teams.find(t => t.id === s.t1Id)?.name
+        : S.teams.find(t => t.id === s.t2Id)?.name;
+      toast(`"${dup}" apparaît dans plusieurs rencontres`, 'err'); return;
+    }
+    usedTeams.add(s.t1Id);
+    usedTeams.add(s.t2Id);
+  }
+  // Verrouillage
+  S.roundMatchups = S.manualSlots.map(s => ({
+    id: uid(), gameId: s.gameId, t1Id: s.t1Id, t2Id: s.t2Id, result: null
+  }));
+  S.roundConfigured = true;
+  S.manualSlots = [];
+  save(); renderSaisie();
+  toast(`Tour ${S.currentRound} en cours — saisissez les résultats`, 'ok');
+}
+
+/* ============================================================
+   FIN DE TOUR
+   ============================================================ */
+function finishRound(endTournament) {
+  if (!S.roundMatchups.every(m => m.result !== null)) return;
+
+  // Archiver
+  S.matches.push(...S.roundMatchups.map(m => ({
+    id: m.id, gameId: m.gameId, t1Id: m.t1Id, t2Id: m.t2Id,
+    winnerId: m.result === 't1' ? m.t1Id : (m.result === 't2' ? m.t2Id : null),
+    roundNum: S.currentRound
+  })));
+
+  if (S.mode === 'auto') {
+    const total = getTotalRounds();
+    if (S.currentRound >= total) {
+      S.finished = true; S.roundMatchups = []; S.byeThisRound = null;
+      save(); renderAll(); switchView('classement');
+      toast('🏆 Tournoi terminé !', 'ok');
+    } else {
+      S.currentRound++;
+      const { matchups, byeTeamId } = buildAutoRound(S.currentRound);
+      S.roundMatchups = matchups; S.byeThisRound = byeTeamId;
+      save(); renderAll();
+      toast(`Tour ${S.currentRound} lancé !`, 'ok');
+      window.scrollTo(0, 0);
+    }
+  } else {
+    // Mode manuel
+    if (endTournament) {
+      S.finished = true; S.roundMatchups = []; S.roundConfigured = false; S.manualSlots = [];
+      save(); renderAll(); switchView('classement');
+      toast('🏆 Tournoi terminé !', 'ok');
+    } else {
+      S.currentRound++;
+      S.roundMatchups = []; S.roundConfigured = false; S.manualSlots = [];
+      save(); renderAll();
+      toast(`Configurez le tour ${S.currentRound}`, 'ok');
+      window.scrollTo(0, 0);
+    }
+  }
+}
+
+/* ============================================================
+   CLASSEMENT
+   ============================================================ */
+function getAllMatches() {
+  const currentDone = (S.roundMatchups || []).filter(m => m.result !== null).map(m => ({
+    id: m.id, gameId: m.gameId, t1Id: m.t1Id, t2Id: m.t2Id,
+    winnerId: m.result === 't1' ? m.t1Id : (m.result === 't2' ? m.t2Id : null)
+  }));
+  return [...S.matches, ...currentDone];
+}
+
+function computeLB(filterGameId) {
+  const matches = getAllMatches();
+  return S.teams.map(team => {
+    const ms   = filterGameId
+      ? matches.filter(m => m.gameId === filterGameId && (m.t1Id === team.id || m.t2Id === team.id))
+      : matches.filter(m => m.t1Id === team.id || m.t2Id === team.id);
+    const wins  = ms.filter(m => m.winnerId === team.id);
+    const draws = ms.filter(m => m.winnerId === null);
+    const loss  = ms.filter(m => m.winnerId !== null && m.winnerId !== team.id);
+    const pts   = wins.reduce((a, m) => { const g = S.games.find(g => g.id === m.gameId); return a + (g ? g.pts : 1); }, 0) + draws.length * 0.5;
+    return { ...team, played: ms.length, wins: wins.length, draws: draws.length, losses: loss.length, pts };
+  }).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.name.localeCompare(b.name));
+}
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  renderHeader();
+  renderConfig();
+  renderSaisie();
+  renderLeaderboard();
+}
+
+/* --- HEADER --- */
+function renderHeader() {
+  const sub = document.getElementById('hdr-sub');
+  if (S.finished) sub.textContent = '🏆 TOURNOI TERMINÉ';
+  else if (S.started && S.mode === 'auto')
+    sub.textContent = `${(S.name||'TOURNOI').toUpperCase()} · TOUR ${S.currentRound}/${getTotalRounds()}`;
+  else if (S.started && S.mode === 'manual')
+    sub.textContent = `${(S.name||'TOURNOI').toUpperCase()} · TOUR ${S.currentRound}`;
+  else sub.textContent = 'CONFIGURATION';
+}
+
+/* --- CONFIG --- */
+function renderConfig() {
+  // Mode buttons
+  document.getElementById('mode-auto').className   = 'mode-opt' + (S.mode === 'auto'   ? ' active' : '');
+  document.getElementById('mode-manual').className = 'mode-opt' + (S.mode === 'manual' ? ' active' : '');
+
+  // Planning info
+  const pi = document.getElementById('planning-info');
+  const n  = S.teams.length;
+  if (S.mode === 'auto' && n >= 2) {
+    const total = getTotalRounds();
+    const perRound = Math.floor(n / 2);
+    const byeNote  = n % 2 !== 0 ? ' · 1 équipe au repos/tour' : '';
+    pi.innerHTML = `
+      <div class="planning-box" style="margin-top:10px">
+        <div class="pb-label">Planning automatique calculé</div>
+        <div class="pb-main">${total} tour${total > 1 ? 's' : ''} · ${perRound} match${perRound > 1 ? 's' : ''}/tour</div>
+        <div class="pb-sub">${n} équipes${byeNote} · Toutes se rencontrent une fois</div>
+      </div>`;
+  } else if (S.mode === 'manual') {
+    pi.innerHTML = `
+      <div style="margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--muted)">
+        ✏️ <strong>Mode manuel</strong> — à chaque tour, tu choisis toi-même qui affronte qui sur quel jeu.
+        Le tournoi se termine quand tu le décides.
+      </div>`;
+  } else {
+    pi.innerHTML = '';
+  }
+
+  // Nom
+  const ni = document.getElementById('inp-tname');
+  if (S.name && !ni.value) ni.value = S.name;
+
+  // Teams
+  document.getElementById('bdg-teams').textContent = S.teams.length;
+  const tl = document.getElementById('team-list');
+  tl.innerHTML = S.teams.length
+    ? S.teams.map(t => `
+        <div class="list-item">
+          <span class="li-name">${esc(t.name)}</span>
+          <button class="rm-btn" onclick="removeTeam('${t.id}')" title="Supprimer">✕</button>
+        </div>`).join('')
+    : '<div class="empty-state">Aucune équipe ajoutée</div>';
+
+  // Games
+  document.getElementById('bdg-games').textContent = S.games.length;
+  const gl = document.getElementById('game-list');
+  gl.innerHTML = S.games.length
+    ? S.games.map(g => `
+        <div class="list-item">
+          <span class="li-name">${esc(g.name)}</span>
+          <span class="pts-tag">${g.pts} pt${g.pts > 1 ? 's' : ''}</span>
+          <button class="rm-btn" onclick="removeGame('${g.id}')" title="Supprimer">✕</button>
+        </div>`).join('')
+    : '<div class="empty-state">Aucun jeu ajouté</div>';
+
+  // Start button
+  const ok  = S.teams.length >= 2 && S.games.length >= 1;
+  const btn = document.getElementById('btn-start');
+  btn.disabled    = !ok;
+  btn.textContent = S.started ? '↺ Relancer le tournoi (reset)' : 'Lancer le tournoi →';
+  btn.className   = S.started ? 'btn btn-ghost btn-block' : 'btn btn-accent btn-block';
+}
+
+/* --- SAISIE --- */
+function renderSaisie() {
+  const canPlay = S.started && S.teams.length >= 2;
+  document.getElementById('saisie-gate').style.display    = canPlay ? 'none'  : 'block';
+  document.getElementById('saisie-content').style.display = canPlay ? 'block' : 'none';
+  if (!canPlay) return;
+
+  const content = document.getElementById('saisie-content');
+
+  // Tournoi terminé
+  if (S.finished) {
+    content.innerHTML = `
+      <div class="finished-banner">
+        <div class="trophy">🏆</div>
+        <h2>Tournoi terminé !</h2>
+        <p>${S.matches.length} matchs joués · ${S.currentRound} tour${S.currentRound > 1 ? 's' : ''} disputé${S.currentRound > 1 ? 's' : ''}</p>
+        <button class="btn btn-accent" onclick="switchView('classement')">Voir le classement final →</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'auto') {
+    renderSaisieAuto(content);
+  } else {
+    renderSaisieManual(content);
+  }
+}
+
+/* ---- MODE AUTOMATIQUE ---- */
+function renderSaisieAuto(content) {
+  const total = getTotalRounds();
+  const done  = S.roundMatchups.filter(m => m.result !== null).length;
+  const nb    = S.roundMatchups.length;
+  const allDone = nb > 0 && done === nb;
+  const pct   = nb > 0 ? Math.round(done / nb * 100) : 0;
+
+  let byeHtml = '';
+  if (S.byeThisRound) {
+    const bt = S.teams.find(t => t.id === S.byeThisRound);
+    if (bt) byeHtml = `
+      <div class="bye-card">
+        <span class="bye-icon">💤</span>
+        <div><strong>${esc(bt.name)}</strong><div style="font-size:0.8rem">Au repos ce tour — exempt de match</div></div>
+      </div>`;
+  }
+
+  const matchupHtml = S.roundMatchups.map(m => buildMatchupCard(m)).join('');
+  const isLast = S.currentRound >= total;
+  const finishHtml = allDone
+    ? `<div class="finish-zone">
+         <button class="btn btn-accent btn-block" onclick="finishRound(false)">
+           ${isLast ? '🏆 Terminer le tournoi' : `→ Passer au tour ${S.currentRound + 1}`}
+         </button>
+       </div>`
+    : `<div class="finish-zone"><div class="finish-hint">Encore ${nb - done} match${nb - done > 1 ? 's' : ''} à enregistrer</div></div>`;
+
+  content.innerHTML = `
+    <div class="round-header">
+      <div class="round-top">
+        <div class="round-num">Tour ${S.currentRound} <span class="round-of">/ ${total}</span></div>
+        <div class="round-right">
+          <div class="round-name">${esc(S.name || 'Tournoi')}</div>
+          <div class="round-stat">${done} / ${nb} match${nb > 1 ? 's' : ''} complété${done > 1 ? 's' : ''}</div>
+          <span class="mode-badge">🤖 Auto</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar ${allDone ? 'full' : ''}" style="width:${pct}%"></div>
+      </div>
+    </div>
+    ${byeHtml}
+    ${matchupHtml}
+    ${finishHtml}`;
+}
+
+/* ---- MODE MANUEL ---- */
+function renderSaisieManual(content) {
+  if (!S.roundConfigured) {
+    // Phase de configuration du tour
+    renderManualConfig(content);
+  } else {
+    // Phase de saisie des résultats
+    renderManualResults(content);
+  }
+}
+
+function renderManualConfig(content) {
+  // Équipes déjà utilisées dans d'autres créneaux
+  const usedT1 = new Set(S.manualSlots.map(s => s.t1Id).filter(Boolean));
+  const usedT2 = new Set(S.manualSlots.map(s => s.t2Id).filter(Boolean));
+  const allUsed = new Set([...usedT1, ...usedT2]);
+
+  const slotsHtml = S.manualSlots.length === 0
+    ? `<div class="empty-state" style="margin-bottom:10px">Aucune rencontre ajoutée. Clique sur "＋ Ajouter" ci-dessous.</div>`
+    : S.manualSlots.map((s, i) => {
+        // Options équipes : exclure les équipes déjà utilisées dans d'autres slots
+        const otherUsed = new Set(
+          S.manualSlots.filter(x => x.id !== s.id).flatMap(x => [x.t1Id, x.t2Id]).filter(Boolean)
+        );
+        const t1Opts = S.teams
+          .filter(t => !otherUsed.has(t.id) || t.id === s.t1Id)
+          .map(t => `<option value="${t.id}" ${t.id === s.t1Id ? 'selected' : ''}>${esc(t.name)}</option>`)
+          .join('');
+        const t2Opts = S.teams
+          .filter(t => (!otherUsed.has(t.id) || t.id === s.t2Id) && t.id !== s.t1Id)
+          .map(t => `<option value="${t.id}" ${t.id === s.t2Id ? 'selected' : ''}>${esc(t.name)}</option>`)
+          .join('');
+        const gameOpts = S.games
+          .map(g => `<option value="${g.id}" ${g.id === s.gameId ? 'selected' : ''}>${esc(g.name)}${g.pts > 1 ? ' (×' + g.pts + 'pts)' : ''}</option>`)
+          .join('');
+
+        return `
+          <div class="slot-card">
+            <div class="slot-head">
+              <span class="slot-num">Rencontre ${i + 1}</span>
+              <button class="rm-btn" onclick="removeSlot('${s.id}')" title="Supprimer">✕</button>
+            </div>
+            <div class="slot-game sel-wrap">
+              <select onchange="updateSlot('${s.id}','gameId',this.value)">
+                <option value="">— Choisir un jeu —</option>
+                ${gameOpts}
+              </select>
+            </div>
+            <div class="vs-row" style="margin-top:8px">
+              <div class="sel-wrap">
+                <select onchange="updateSlot('${s.id}','t1Id',this.value)">
+                  <option value="">Équipe 1…</option>
+                  ${t1Opts}
+                </select>
+              </div>
+              <div class="vs-chip">VS</div>
+              <div class="sel-wrap">
+                <select onchange="updateSlot('${s.id}','t2Id',this.value)">
+                  <option value="">Équipe 2…</option>
+                  ${t2Opts}
+                </select>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+  const canLock = S.manualSlots.length > 0
+    && S.manualSlots.every(s => s.gameId && s.t1Id && s.t2Id && s.t1Id !== s.t2Id);
+
+  content.innerHTML = `
+    <div class="round-header">
+      <div class="round-top">
+        <div class="round-num">Tour ${S.currentRound}</div>
+        <div class="round-right">
+          <div class="round-name">${esc(S.name || 'Tournoi')}</div>
+          <div class="round-stat">Configuration des rencontres</div>
+          <span class="mode-badge">✏️ Manuel</span>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="slots-header">
+      <div class="slots-title">Rencontres</div>
+    </div>
+
+    ${slotsHtml}
+
+    <button class="add-slot-btn" onclick="addSlot()">
+      ＋ Ajouter une rencontre
+    </button>
+
+    <div class="lock-zone">
+      ${canLock
+        ? `<button class="btn btn-green btn-block" onclick="lockManualRound()">▶ Commencer ce tour (${S.manualSlots.length} rencontre${S.manualSlots.length > 1 ? 's' : ''})</button>`
+        : `<div class="lock-hint">Complète toutes les rencontres pour lancer le tour</div>`
+      }
+    </div>`;
+}
+
+function renderManualResults(content) {
+  const done    = S.roundMatchups.filter(m => m.result !== null).length;
+  const nb      = S.roundMatchups.length;
+  const allDone = nb > 0 && done === nb;
+  const pct     = nb > 0 ? Math.round(done / nb * 100) : 0;
+
+  const matchupHtml = S.roundMatchups.map(m => buildMatchupCard(m)).join('');
+
+  const finishHtml = allDone
+    ? `<div class="finish-zone">
+         <div class="finish-row">
+           <button class="btn btn-accent btn-block" onclick="finishRound(false)">
+             → Tour ${S.currentRound + 1}
+           </button>
+           <button class="btn btn-outline btn-sm" onclick="finishRound(true)" title="Terminer le tournoi">
+             🏆 Fin
+           </button>
+         </div>
+       </div>`
+    : `<div class="finish-zone"><div class="finish-hint">Encore ${nb - done} match${nb - done > 1 ? 's' : ''} à enregistrer</div></div>`;
+
+  content.innerHTML = `
+    <div class="round-header">
+      <div class="round-top">
+        <div class="round-num">Tour ${S.currentRound}</div>
+        <div class="round-right">
+          <div class="round-name">${esc(S.name || 'Tournoi')}</div>
+          <div class="round-stat">${done} / ${nb} match${nb > 1 ? 's' : ''} complété${done > 1 ? 's' : ''}</div>
+          <span class="mode-badge">✏️ Manuel</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar ${allDone ? 'full' : ''}" style="width:${pct}%"></div>
+      </div>
+    </div>
+    ${matchupHtml}
+    ${finishHtml}`;
+}
+
+/* ---- CARTE DE MATCH (commune aux deux modes) ---- */
+function buildMatchupCard(m) {
+  const game = S.games.find(g => g.id === m.gameId);
+  const t1   = S.teams.find(t => t.id === m.t1Id);
+  const t2   = S.teams.find(t => t.id === m.t2Id);
+  const gn   = game ? game.name : '—';
+  const n1   = t1 ? t1.name : '?';
+  const n2   = t2 ? t2.name : '?';
+
+  if (m.result !== null) {
+    let txt;
+    if (m.result === 't1')     txt = `🏆 <strong>${esc(n1)}</strong> bat ${esc(n2)}`;
+    else if (m.result === 't2') txt = `${esc(n1)} bat 🏆 <strong>${esc(n2)}</strong>`;
+    else txt = `${esc(n1)} <strong>= Nul =</strong> ${esc(n2)}`;
+    return `
+      <div class="matchup-card is-done">
+        <div class="m-head">
+          <span class="m-game">${esc(gn)}</span>
+          ${game && game.pts > 1 ? `<span class="pts-tag">×${game.pts}pts</span>` : ''}
+          <span class="done-tick">✓ OK</span>
+        </div>
+        <div class="done-body">
+          <span class="done-text">${txt}</span>
+          <button class="undo-mini" onclick="undoResult('${m.id}')">↩ Annuler</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="matchup-card">
+      <div class="m-head">
+        <span class="m-game">${esc(gn)}</span>
+        ${game && game.pts > 1 ? `<span class="pts-tag">×${game.pts}pts</span>` : ''}
+      </div>
+      <div class="m-body">
+        <div class="result-grid">
+          <button class="res-btn res-t1" onclick="recordResult('${m.id}','t1')">
+            <span class="res-icon">🏆</span><span>${esc(n1)}</span>
+          </button>
+          <button class="res-draw" onclick="recordResult('${m.id}','draw')">
+            ≡<br><small>NUL</small>
+          </button>
+          <button class="res-btn res-t2" onclick="recordResult('${m.id}','t2')">
+            <span class="res-icon">🏆</span><span>${esc(n2)}</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* --- CLASSEMENT --- */
+function renderLeaderboard() {
+  const hasData = S.started && S.teams.length > 0;
+  document.getElementById('class-gate').style.display    = hasData ? 'none'  : 'block';
+  document.getElementById('class-content').style.display = hasData ? 'block' : 'none';
+  if (!hasData) return;
+
+  const pill = document.getElementById('lb-pill');
+  if (S.finished) {
+    pill.textContent = '🏆 Tournoi terminé'; pill.className = 'lb-status-pill done-pill';
+  } else {
+    const lbl = S.mode === 'auto'
+      ? `Tour ${S.currentRound} / ${getTotalRounds()}`
+      : `Tour ${S.currentRound} · Manuel`;
+    pill.textContent = lbl; pill.className = 'lb-status-pill';
+  }
+
+  const fs  = document.getElementById('sel-filter');
+  const cur = fs.value;
+  fs.innerHTML = '<option value="">Tous les jeux</option>';
+  S.games.forEach(g => {
+    const o = document.createElement('option');
+    o.value = g.id; o.textContent = g.name;
+    if (g.id === cur) o.selected = true;
+    fs.appendChild(o);
+  });
+
+  const board  = computeLB(fs.value || null);
+  const MEDALS = ['🥇','🥈','🥉'];
+  document.getElementById('lb-body').innerHTML = board.map((t, i) => {
+    const rank = i + 1;
+    const cls  = rank <= 3 ? `rank-${rank}` : '';
+    const r    = rank <= 3 ? MEDALS[i] : rank;
+    const pts  = t.pts % 1 === 0 ? t.pts : t.pts.toFixed(1);
+    return `<tr class="${cls}">
+      <td class="lb-rank">${r}</td>
+      <td class="lb-name">${esc(t.name)}</td>
+      <td class="lb-stat">${t.played}</td>
+      <td class="lb-stat">${t.wins}</td>
+      <td class="lb-stat">${t.losses}</td>
+      <td class="lb-pts">${pts}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  document.querySelector(`.nav-btn[data-view="${name}"]`).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function confirmReset() {
+  if (!confirm('Réinitialiser le tournoi ?\nToutes les données (équipes, jeux, résultats) seront effacées.')) return;
+  S = { name:'', mode:'auto', teams:[], games:[], matches:[], currentRound:0,
+        roundMatchups:[], byeThisRound:null, manualSlots:[], roundConfigured:false,
+        started:false, finished:false };
+  localStorage.removeItem(KEY);
+  document.getElementById('inp-tname').value = '';
+  renderAll(); switchView('config'); toast('Tournoi réinitialisé');
+}
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
+load(); renderAll();
+if (S.finished)     switchView('classement');
+else if (S.started) switchView('saisie');
+</script>
+</body>
+</html>
